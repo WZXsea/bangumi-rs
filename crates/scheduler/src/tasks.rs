@@ -277,7 +277,16 @@ impl TaskManager {
                         .get_subscription(task.bangumi_id)
                         .await?
                         .context("你需要先订阅番剧")?;
-                    let dir = PathBuf::from(bangumi.name.clone()).join(torrent.title.clone());
+
+                    // 1. 获取 AI 解析结果
+                    let parse_record = self.db.get_parse_record_by_file_name(&torrent.title).await?;
+                    
+                    // 2. 清洗基础剧名
+                    let sanitized_bangumi_name = utils::path::sanitize_filename(&bangumi.name);
+                    
+                    // 3. 构建单层干净目录名称 (去除原先独立的Ep集数子文件夹逻辑)
+                    let dir = PathBuf::from(&sanitized_bangumi_name);
+
 
                     // 创建下载任务, 如果推荐资源类型为种子，则优先提供种子
                     if self.use_torrent_to_download(&subscribe, &torrent, false) {

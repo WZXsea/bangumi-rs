@@ -3758,6 +3758,7 @@ dependencies = [
  "torrent",
  "tracing",
  "tracing-subscriber",
+ "utils",
 ]
 
 [[package]]

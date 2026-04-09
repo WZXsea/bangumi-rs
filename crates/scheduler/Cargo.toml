@@ -24,6 +24,7 @@ parser = { path = "../../crates/parser" }
 downloader = { path = "../../crates/downloader" }
 notify = { path = "../../crates/notify" }
 torrent = { path = "../../libs/torrent" }
+utils = { path = "../../libs/utils" }
 [dev-dependencies]
 dotenv = { workspace = true }
 tracing-subscriber = { workspace = true }

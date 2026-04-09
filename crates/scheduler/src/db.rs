@@ -377,6 +377,20 @@ impl Db {
         Ok(task)
     }
 
+    pub async fn get_parse_record_by_file_name(
+        &self,
+        file_name: &str,
+    ) -> Result<Option<file_name_parse_record::Model>> {
+        use model::file_name_parse_record::Column as ParseColumn;
+        use model::file_name_parse_record::Entity as ParseRecord;
+        let record = ParseRecord::find()
+            .filter(ParseColumn::FileName.eq(file_name))
+            .one(self.conn())
+            .await?;
+        Ok(record)
+    }
+
+
     /// 更新或创建订阅记录
     #[allow(clippy::too_many_arguments)]
     pub async fn upsert_subscription(
