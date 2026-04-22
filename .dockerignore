@@ -1,0 +1,12 @@
+.git
+.DS_Store
+.idea
+.vscode
+target
+**/target
+node_modules
+**/node_modules
+web/dist
+bangumi-images.tar.gz
+data
+animes

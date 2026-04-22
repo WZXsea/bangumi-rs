@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  mysql:
+    restart: unless-stopped
+    image: mysql:8.0
+    command: 
+      - "--innodb-buffer-pool-size=256M"
+      - "--innodb-log-buffer-size=16M"
+      - "--max-connections=100"
+      - "--key-buffer-size=16M"
+      - "--performance-schema=OFF"
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: bangumi
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data:/var/lib/mysql
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bangumi-network
+
+  backend:
+    restart: unless-stopped
+    image: ghcr.io/wzxsea/bangumi-rs/backend:latest
+    ports:
+      - "3001:3001"
+    environment:
+      - BANGUMI_JWT_SECRET=Cieyi5U7rALtpfpP6ZdZ6OvEv8oPO+3xKwOGpuOG9l4=
+    volumes:
+      - ./:/app/data
+      - ./config.toml:/app/config.toml
+      - ./assets:/app/assets
+      - ./animes:/animes
+    # 修正启动指令顺序：全局参数 --config 必须在子命令 start 之前
+    command: ["/app/bangumi", "--config", "config.toml", "start"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - bangumi-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  frontend:
+    restart: unless-stopped
+    image: ghcr.io/wzxsea/bangumi-rs/frontend:latest
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - bangumi-network
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+
+networks:
+  bangumi-network:
+    driver: bridge

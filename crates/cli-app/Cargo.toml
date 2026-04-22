@@ -1,0 +1,23 @@
+[package]
+name = "cli-app"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "bangumi"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["full"] }
+toml = { workspace = true }
+thiserror = { workspace = true }
+server = { path = "../server" }
+notify = { path = "../notify" }
+reqwest = { workspace = true }
+jemallocator = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+
+[build-dependencies]
+toml = { workspace = true }
